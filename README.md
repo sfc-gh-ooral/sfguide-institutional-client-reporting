@@ -61,7 +61,7 @@ To refresh the bundled Sample data from your own live run: start Live mode right
 
 Measured on an XSMALL warehouse in December 2026 (your numbers will vary):
 
-- **Setup:** 89 seconds end to end, under 0.1 warehouse credits.
+- **Setup:** 81 to 89 seconds end to end; under 0.1 warehouse credits (estimated from XSMALL time plus the 60-second auto-suspend; the whole build session, six setup runs and all testing, metered 0.58 credits).
 - **Dynamic tables:** target lag 1 day, so they refresh about once a day while the objects exist (a few seconds each on XSMALL). Run cleanup when you are done.
 - **App screens:** 0.3 to 7 seconds per screen; the firm view is the slowest.
 - **Quarterly letter:** 6 to 8 seconds per draft with `AI_COMPLETE`; 13 drafts used about 0.07 AI credits in total.
