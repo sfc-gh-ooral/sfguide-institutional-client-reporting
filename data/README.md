@@ -1,6 +1,6 @@
 # Synthetic data
 
-All data is generated inside Snowflake by `sql/setup.sql`. Nothing is loaded from files. Every value comes from `OPS.U(key)`, a hash of fixed keys mapped to [0, 1), and `OPS.Z(key)`, an approximately normal draw built from four of them, so every run produces the same numbers. The bundled Sample data in `lib/mock/sample.json` was recorded from a live run with `scripts/capture-sample.mjs`.
+All data is generated inside Snowflake by `sql/setup.sql`. Nothing is loaded from files. Every value comes from `OPS.U(key)`, a hash of fixed keys mapped to [0, 1), and `OPS.Z(key)`, an approximately normal draw built from four of them, so every run produces the same numbers. (Floating-point sums in the dynamic tables can differ past the 10th decimal between runs because of summation order; every displayed figure is identical.) The bundled Sample data in `lib/mock/sample.json` was recorded from a live run with `scripts/capture-sample.mjs`.
 
 Firm, clients, issuers and indexes are fictional. Names use coined stems so none matches a real company.
 

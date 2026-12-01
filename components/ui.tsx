@@ -27,7 +27,7 @@ export function PageHeader({ eyebrow, title, sub, powered, children }: { eyebrow
           {powered.map((p) => <span key={p} className="pill pill-line"><Zap className="w-3 h-3" aria-hidden />{p}</span>)}
         </div>
       </div>
-      {children}
+      {children && <div className="self-start xl:self-auto shrink-0">{children}</div>}
     </div>
   );
 }
