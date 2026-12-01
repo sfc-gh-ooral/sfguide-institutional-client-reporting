@@ -51,6 +51,7 @@ ${facts.map((x) => `- ${x.label}: ${x.value}`).join('\n')}
 Rules:
 - Use only figures from the fact pack, copied character for character (for example "+1.27 percentage points", "$232.5 million"). Do not compute, round or invent any other number.
 - Disclose every guideline breach and every fee correction in the fact pack plainly, in their own paragraph.
+- If the fact pack lists no guideline breach for a mandate, say only that it was within its guidelines at 30 September 2026; make no claim about other dates.
 - No forecasts, no market predictions, no investment advice. Do not name any real company, index, person or regulator.
 - Plain text, no markdown, about 250 to 320 words. Open with "Dear ${clientName} team," and sign off as "Client Service, ${firmName}".
 - Paragraphs: performance, what drove results, positioning and guidelines, fees and cash flows, closing.`;

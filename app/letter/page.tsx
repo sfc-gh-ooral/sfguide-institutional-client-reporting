@@ -113,7 +113,7 @@ function Stages({ firm, stage, days, sla, waiting }: { firm: Firm; stage: string
             </li>
           ))}
         </ol>
-        <span className="text-sm text-2">{days === 0 ? 'Entered today' : `${days} days in stage`} · SLA {sla} days{waiting ? ` · waiting on ${waiting.toLowerCase()}` : ''}</span>
+        <span className="text-sm text-2">{days === 0 ? 'Entered today' : days === 1 ? '1 day in stage' : `${days} days in stage`} · SLA {sla} days{waiting ? ` · waiting on ${waiting.toLowerCase()}` : ''}</span>
         {late && <span className="pill pill-danger">Past SLA</span>}
         <span className="text-xs muted ml-auto">OPS.REPORT_STATUS · as of {firm.asOf}</span>
       </div>

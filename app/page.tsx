@@ -73,24 +73,28 @@ function Body({ f, onOpen }: { f: Firm; onOpen: (m: MandateRow) => void }) {
   );
 }
 
+type Sort = { k: SortKey; desc: boolean };
+function SortHead({ k, children, num = true, sort, onSort }: { k: SortKey; children: React.ReactNode; num?: boolean; sort: Sort; onSort: (f: (s: Sort) => Sort) => void }) {
+  return (
+    <th className={num ? 'num' : ''} aria-sort={sort.k === k ? (sort.desc ? 'descending' : 'ascending') : 'none'}>
+      <button className="inline-flex items-center gap-1" onClick={() => onSort((s) => ({ k, desc: s.k === k ? !s.desc : k !== 'client' }))}>{children}<ArrowDownUp className="w-3 h-3 opacity-50" aria-hidden /></button>
+    </th>
+  );
+}
+
 function MandateTable({ f, onOpen }: { f: Firm; onOpen: (m: MandateRow) => void }) {
   const [sort, setSort] = useState<{ k: SortKey; desc: boolean }>({ k: 'client', desc: false });
   const rows = useMemo(() => {
     const v = (m: MandateRow) => ({ client: m.mandateId, mv: m.mvUsd, qtd: m.qtdPort, excess: m.qtdPort - m.qtdBench, ytdx: m.ytdPort - m.ytdBench }[sort.k]);
     return [...f.mandates].sort((a, b) => { const x = v(a), y = v(b); const c = typeof x === 'string' ? x.localeCompare(String(y)) : Number(x) - Number(y); return sort.desc ? -c : c; });
   }, [f.mandates, sort]);
-  const H = ({ k, children, num = true }: { k: SortKey; children: React.ReactNode; num?: boolean }) => (
-    <th className={num ? 'num' : ''} aria-sort={sort.k === k ? (sort.desc ? 'descending' : 'ascending') : 'none'}>
-      <button className="inline-flex items-center gap-1" onClick={() => setSort((s) => ({ k, desc: s.k === k ? !s.desc : k !== 'client' }))}>{children}<ArrowDownUp className="w-3 h-3 opacity-50" aria-hidden /></button>
-    </th>
-  );
   return (
     <Section title="Mandates" right={<span className="text-xs muted">Performance through {f.perfEnd}. Select a row for checks.</span>}>
       <div className="scroll-x">
         <table className="tbl min-w-[860px]">
           <thead><tr>
-            <H k="client" num={false}>Client · mandate</H><th>Benchmark</th><H k="mv">Market value</H>
-            <H k="qtd">Q3 return</H><th className="num">Benchmark</th><H k="excess">Excess</H><H k="ytdx">YTD excess</H><th>Checks</th>
+            <SortHead k="client" num={false} sort={sort} onSort={setSort}>Client · mandate</SortHead><th>Benchmark</th><SortHead k="mv" sort={sort} onSort={setSort}>Market value</SortHead>
+            <SortHead k="qtd" sort={sort} onSort={setSort}>Q3 return</SortHead><th className="num">Benchmark</th><SortHead k="excess" sort={sort} onSort={setSort}>Excess</SortHead><SortHead k="ytdx" sort={sort} onSort={setSort}>YTD excess</SortHead><th>Checks</th>
           </tr></thead>
           <tbody>
             {rows.map((m) => (
