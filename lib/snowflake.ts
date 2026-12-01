@@ -16,8 +16,8 @@ function config(role: string): snowflake.ConnectionOptions {
     account: process.env.SNOWFLAKE_ACCOUNT!,
     username: process.env.SNOWFLAKE_USERNAME!,
     role,
-    warehouse: process.env.SNOWFLAKE_WAREHOUSE ?? 'DPP_WH',
-    database: process.env.SNOWFLAKE_DATABASE ?? 'DATA_PRODUCT_DEMO',
+    warehouse: process.env.SNOWFLAKE_WAREHOUSE ?? 'ICR_WH',
+    database: process.env.SNOWFLAKE_DATABASE ?? 'INSTITUTIONAL_REPORTING_DEMO',
     schema: 'OPS',
     clientSessionKeepAlive: true,
   };
@@ -45,7 +45,7 @@ function run<T>(conn: snowflake.Connection, sqlText: string, binds?: snowflake.B
   });
 }
 
-export const ROLE = process.env.SNOWFLAKE_ROLE ?? 'DPP_DEMO_ROLE';
+export const ROLE = process.env.SNOWFLAKE_ROLE ?? 'ICR_FIRM_ROLE';
 
 export async function query<T = Record<string, unknown>>(sqlText: string, binds?: snowflake.Binds, role = ROLE): Promise<T[]> {
   let p = pool.get(role);
