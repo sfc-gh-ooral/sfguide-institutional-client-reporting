@@ -72,6 +72,7 @@ export default function LetterPage() {
                   <button className="btn" onClick={approve} disabled={!!busy || bad > 0} title={bad ? 'Resolve unmatched figures first' : 'Approve and move the report to Approved'}>
                     <CheckCircle2 className="w-4 h-4" style={{ color: 'var(--teal)' }} aria-hidden />{busy === 'approve' ? 'Approving…' : 'Approve letter'}</button>
                 )}
+                {letter && letter.status === 'Draft' && bad > 0 && <span className="text-xs self-center" style={{ color: 'var(--danger)' }}>Resolve unmatched figures before approving.</span>}
               </div>
             </Section>
             <div className="grid gap-5">

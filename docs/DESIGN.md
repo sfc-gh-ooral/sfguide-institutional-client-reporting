@@ -52,3 +52,20 @@ Portfolio is always oxblood and benchmark always teal, on every chart.
 ## What it avoids from other packs
 - No top tab bar, porcelain/jade or copper palette (Data Product Publisher), and no dark trading
   dashboard look. Charts use two fixed series colors rather than a rainbow.
+
+## Phones and accessibility
+- Wide tables are tables from `md`. Below `md` each one becomes a list of cards with labelled
+  figures (`Stat`, `StackedRows` in `components/ui.tsx`), so no return, weight, fee or row count
+  sits behind horizontal scroll. This covers mandates (with a Sort by select), attribution
+  positions, holdings, transactions, fees, the drawer's limit and invoice tables, share counts,
+  share preview and Ask answers. Code blocks may still scroll sideways.
+- Mandate rows on desktop are focusable and open on Enter or Space. On phones each mandate is a
+  real button.
+- Every dialog (the mandate drawer, the Live-setup help) uses `useDialogKeys` (`lib/use-dialog-keys.ts`):
+  Escape closes it, focus moves into it, and focus returns to the opener. The Live-setup help
+  caps its height to the viewport and scrolls.
+- Hints are never hover-only: a disabled Approve button shows its reason as text.
+- Smallest text is 11px (eyebrows, table headers, inline `code`). Placeholders use `--muted`
+  (AA on white). The rail client picker isn't dimmed on the Firm view.
+- Target: WCAG AA contrast in light and dark, no horizontal page scroll at 390px. Check with
+  `impeccable detect` at 1440x900 and 390x844 and one keyboard pass.

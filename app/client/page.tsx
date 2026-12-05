@@ -11,10 +11,11 @@ import { QUESTIONS } from '@/lib/questions';
 import { useClient } from '@/components/ClientContext';
 import { Reasoning } from '@/components/Reasoning';
 import { useAsync } from '@/components/useAsync';
-import { BENCH, ErrorBox, Kpi, PORT, PageHeader, RowAccessRibbon, Section, Skeleton, SourceTag, musd, pct, ppt, tone, usd, usd2, wpct } from '@/components/ui';
+import { BENCH, ErrorBox, Kpi, PORT, PageHeader, RowAccessRibbon, Section, Skeleton, SourceTag, StackedRows, Stat, musd, pct, ppt, tone, usd, usd2, wpct } from '@/components/ui';
 
 const TT = { background: 'var(--surface)', border: '1px solid var(--border)', fontSize: 12, color: 'var(--ink)' };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const cell = (v: unknown) => (typeof v === 'number' ? (Math.abs(v) < 2 && v !== 0 && !Number.isInteger(v) ? v.toFixed(4) : v.toLocaleString('en-US')) : String(v ?? ''));
 
 export default function ClientPage() {
   const { client } = useClient();
@@ -142,7 +143,7 @@ function Attribution({ m, excess }: { m: Mandate; excess: number }) {
           </div>
           <p className="text-xs muted mt-1">Effects sum to {ppt(m.sectors.reduce((a, x) => a + x.allocation + x.selection, 0))}; geometric excess is {ppt(excess)}. The gap is the linking residual of this simplified method.</p>
         </div>
-        <div className="scroll-x">
+        <div className="scroll-x hidden md:block">
           <table className="tbl">
             <thead><tr><th>Position</th><th className="num">Avg weight</th><th className="num">Bench</th><th className="num">Q3 return</th><th className="num">Active</th></tr></thead>
             <tbody>{top.map((c) => (
@@ -155,6 +156,14 @@ function Attribution({ m, excess }: { m: Mandate; excess: number }) {
             ))}</tbody>
           </table>
         </div>
+        <ul className="grid gap-2 md:hidden" aria-label="Largest active contributions">{top.map((c) => (
+          <li key={c.securityName} className="rounded p-3" style={{ background: 'var(--surface-2)' }}>
+            <div className="flex items-baseline justify-between gap-3"><span className="font-medium min-w-0">{c.securityName}</span>
+              <span className="tabular font-semibold shrink-0" style={{ color: tone(c.active) }}>{ppt(c.active)}</span></div>
+            <div className="text-xs muted mb-2">{c.sector}</div>
+            <div className="grid grid-cols-3 gap-2"><Stat label="Avg weight">{wpct(c.portWeight)}</Stat><Stat label="Bench">{wpct(c.benchWeight)}</Stat><Stat label="Q3 return">{pct(c.ret, 1)}</Stat></div>
+          </li>
+        ))}</ul>
       </div>
     </Section>
   );
@@ -179,7 +188,7 @@ function Holdings({ m }: { m: Mandate }) {
           {(['mv', 'active', 'name'] as const).map((k) => <button key={k} role="radio" aria-checked={sort === k} onClick={() => setSort(k)}>{k === 'mv' ? 'Value' : k === 'active' ? 'Active weight' : 'Name'}</button>)}
         </div>
       </div>}>
-      <div className="scroll-x max-h-[420px] overflow-y-auto">
+      <div className="scroll-x max-h-[420px] overflow-y-auto hidden md:block">
         <table className="tbl min-w-[720px]">
           <thead className="sticky top-0" style={{ background: 'var(--surface)' }}><tr><th>Security</th><th>Sector</th><th className="num">Quantity</th><th className="num">Price</th><th className="num">Market value</th><th className="num">Weight</th><th className="num">Bench</th><th className="num"><span className="inline-flex items-center gap-1">Active<ArrowDownUp className="w-3 h-3 opacity-50" aria-hidden /></span></th></tr></thead>
           <tbody>{rows.map((h) => (
@@ -192,6 +201,14 @@ function Holdings({ m }: { m: Mandate }) {
           ))}</tbody>
         </table>
       </div>
+      <ul className="grid gap-2 max-h-[480px] overflow-y-auto md:hidden" aria-label="Holdings" tabIndex={0}>{rows.map((h) => (
+        <li key={h.securityName} className="rounded p-3" style={{ background: 'var(--surface-2)' }}>
+          <div className="flex items-baseline justify-between gap-3"><span className="font-medium min-w-0">{h.securityName}</span><span className="tabular shrink-0">{usd(h.mvUsd)}</span></div>
+          <div className="text-xs muted mb-2">{h.sector} · {Math.round(h.quantity).toLocaleString('en-US')} at {h.price.toFixed(2)}</div>
+          <div className="grid grid-cols-3 gap-2"><Stat label="Weight">{wpct(h.portWeight, 2)}</Stat><Stat label="Bench">{wpct(h.benchWeight, 2)}</Stat>
+            <Stat label="Active" color={tone(h.portWeight - h.benchWeight)}>{ppt(h.portWeight - h.benchWeight)}</Stat></div>
+        </li>
+      ))}</ul>
     </Section>
   );
 }
@@ -201,7 +218,7 @@ function Transactions({ m }: { m: Mandate }) {
   return (
     <Section title="Transactions" right={<span className="text-xs muted">{m.transactions.length} trades in 2026 · latest first</span>}>
       {m.flows.length > 0 && <div className="flex flex-wrap gap-1.5 mb-3">{m.flows.map((f) => <span key={f.date} className="pill pill-brass">{f.date}: {f.type} {musd(Math.abs(f.amountUsd))}</span>)}</div>}
-      <div className="scroll-x max-h-[360px] overflow-y-auto">
+      <div className="scroll-x max-h-[360px] overflow-y-auto hidden md:block">
         <table className="tbl min-w-[560px]">
           <thead><tr><th>Date</th><th>Security</th><th>Side</th><th className="num">Amount</th><th>Reason</th></tr></thead>
           <tbody>{rows.map((t) => (
@@ -211,6 +228,13 @@ function Transactions({ m }: { m: Mandate }) {
           ))}</tbody>
         </table>
       </div>
+      <ul className="grid gap-2 max-h-[420px] overflow-y-auto md:hidden" aria-label="Transactions" tabIndex={0}>{rows.map((t) => (
+        <li key={t.id} className="rounded p-3" style={{ background: 'var(--surface-2)' }}>
+          <div className="flex items-baseline justify-between gap-3"><span className="font-medium min-w-0">{t.securityName}</span><span className="tabular shrink-0">{usd(t.amountUsd)}</span></div>
+          <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-2"><span className="mono">{t.date}</span>
+            <span className={`pill ${t.side === 'Buy' ? 'pill-teal' : 'pill-ox'}`}>{t.side}</span><span>{t.reason}</span></div>
+        </li>
+      ))}</ul>
     </Section>
   );
 }
@@ -218,7 +242,7 @@ function Transactions({ m }: { m: Mandate }) {
 function Fees({ m }: { m: Mandate }) {
   return (
     <Section title="Management fees" right={<span className="text-xs muted">Schedule {m.invoices[0]?.schedule}</span>}>
-      <div className="scroll-x">
+      <div className="scroll-x hidden md:block">
         <table className="tbl">
           <thead><tr><th>Quarter</th><th>Invoice</th><th className="num">AUM basis</th><th className="num">Billed</th></tr></thead>
           <tbody>{m.invoices.map((i) => (
@@ -226,6 +250,12 @@ function Fees({ m }: { m: Mandate }) {
           ))}</tbody>
         </table>
       </div>
+      <ul className="grid gap-2 md:hidden">{m.invoices.map((i) => (
+        <li key={i.invoiceId} className="rounded p-3" style={{ background: 'var(--surface-2)' }}>
+          <div className="flex items-baseline justify-between gap-3"><span className="font-medium">{i.quarter}</span><span className="tabular" style={{ color: 'var(--brass)' }}>{usd2(i.billedUsd)}</span></div>
+          <div className="text-xs muted mt-0.5"><span className="mono">{i.invoiceId}</span> · AUM basis {musd(i.aumUsd)}</div>
+        </li>
+      ))}</ul>
       <p className="text-xs muted mt-2">Billed amounts as invoiced. The firm checks each one against the tiered schedule on the Firm view.</p>
     </Section>
   );
@@ -258,10 +288,13 @@ function Ask({ clientId }: { clientId: ClientId }) {
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2"><span className="text-sm font-semibold">{ans.question}</span><SourceTag p={ans.provenance} ai /></div>
             <p className="text-[15px] leading-relaxed whitespace-pre-wrap" style={{ overflowWrap: 'anywhere' }}>{ans.text.replace(/\*\*/g, '')}</p>
             {ans.table && ans.table.rows.length > 0 && (
-              <div className="scroll-x mt-3"><table className="tbl">
+              <>
+              <div className="scroll-x mt-3 hidden md:block"><table className="tbl">
                 <thead><tr>{ans.table.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
-                <tbody>{ans.table.rows.map((row, i) => <tr key={i}>{row.map((v, j) => <td key={j} className={typeof v === 'number' ? 'num' : ''}>{typeof v === 'number' ? (Math.abs(v) < 2 && v !== 0 && !Number.isInteger(v) ? v.toFixed(4) : v.toLocaleString('en-US')) : String(v ?? '')}</td>)}</tr>)}</tbody>
+                <tbody>{ans.table.rows.map((row, i) => <tr key={i}>{row.map((v, j) => <td key={j} className={typeof v === 'number' ? 'num' : ''}>{cell(v)}</td>)}</tr>)}</tbody>
               </table></div>
+              <div className="mt-3 md:hidden"><StackedRows columns={ans.table.columns} rows={ans.table.rows} fmt={cell} /></div>
+              </>
             )}
             {ans.sql && <details className="mt-3"><summary className="text-xs muted cursor-pointer">SQL generated by Cortex Analyst</summary><pre className="text-xs mono mt-2 p-3 rounded overflow-x-auto" style={{ background: 'var(--surface-2)' }}>{ans.sql}</pre></details>}
           </div>
