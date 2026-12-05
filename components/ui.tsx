@@ -2,9 +2,9 @@
 
 // Small building blocks shared by every screen.
 import { AlertTriangle, FlaskConical, ShieldCheck, X, Zap } from 'lucide-react';
-import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { Provenance } from '@/lib/icr-data';
+import { useDialogKeys } from '@/lib/use-dialog-keys';
 
 export const PORT = 'var(--oxblood)';
 export const BENCH = 'var(--teal)';
@@ -87,14 +87,30 @@ export function Section({ title, right, children, className = '' }: { title: str
   );
 }
 
+/** Labelled figure for the phone layouts that replace wide tables below md. */
+export function Stat({ label, children, color }: { label: string; children: React.ReactNode; color?: string }) {
+  return (
+    <div className="min-w-0">
+      <div className="eyebrow">{label}</div>
+      <div className="tabular text-[13px] font-medium" style={color ? { color } : undefined}>{children}</div>
+    </div>
+  );
+}
+
+/** Phone stand-in for a generic result table: one card per row, column names as labels. */
+export function StackedRows({ columns, rows, fmt }: { columns: string[]; rows: unknown[][]; fmt: (v: unknown) => string }) {
+  return (
+    <ul className="grid gap-2 md:hidden">{rows.map((r, i) => (
+      <li key={i} className="rounded p-3 grid grid-cols-2 gap-x-3 gap-y-2" style={{ background: 'var(--surface-2)' }}>
+        {r.map((v, j) => <Stat key={j} label={columns[j]}><span style={{ overflowWrap: 'anywhere' }}>{fmt(v)}</span></Stat>)}
+      </li>
+    ))}</ul>
+  );
+}
+
 /** Right-hand drill-down drawer, portalled to body so the sticky header never covers it. */
 export function Drawer({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
-  useEffect(() => {
-    if (!open) return;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', k);
-    return () => { window.removeEventListener('keydown', k); };
-  }, [open, onClose]);
+  useDialogKeys(open, onClose);
   if (!open || typeof document === 'undefined') return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end" style={{ background: 'rgba(10,14,18,.5)' }} onClick={onClose}>

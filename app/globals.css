@@ -33,8 +33,9 @@
   html { overflow-x: clip; }
   body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   a { color: inherit; }
-  code { font-family: var(--font-mono); font-size: .82em; background: var(--surface-2); padding: .05em .35em; border-radius: 4px; }
+  code { font-family: var(--font-mono); font-size: max(11px, .82em); background: var(--surface-2); padding: .05em .35em; border-radius: 4px; }
   :focus-visible { outline: 2px solid var(--oxblood); outline-offset: 2px; }
+  ::placeholder { color: var(--muted); opacity: 1; }
 }
 
 @layer components {
@@ -44,7 +45,7 @@
   .serif { font-family: var(--font-serif); letter-spacing: -.01em; }
   .mono { font-family: var(--font-mono); }
   .tabular { font-variant-numeric: tabular-nums; }
-  .eyebrow { font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   .rule { border-top: 2px solid var(--ink); }
 
   .btn { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .85rem; border-radius: 4px; font-size: .84rem; font-weight: 600;
@@ -70,7 +71,7 @@
   .strip-link[aria-current="page"] { color: var(--oxblood); border-bottom-color: var(--oxblood); }
 
   .tbl { width: 100%; border-collapse: collapse; font-size: .83rem; }
-  .tbl th { text-align: left; font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted);
+  .tbl th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted);
     padding: .5rem .65rem; border-bottom: 1px solid var(--ink); white-space: nowrap; }
   .tbl th.num, .tbl td.num { text-align: right; font-variant-numeric: tabular-nums; }
   .tbl td { padding: .5rem .65rem; border-bottom: 1px solid var(--border); vertical-align: top; }

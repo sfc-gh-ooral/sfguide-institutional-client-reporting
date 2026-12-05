@@ -33,7 +33,7 @@ function ClientPicker({ compact = false }: { compact?: boolean }) {
   const { client, setClient } = useClient();
   return (
     <label className={compact ? 'flex items-center gap-2 min-w-0' : 'block'}>
-      <span className={compact ? 'sr-only' : 'block text-[10.5px] uppercase tracking-[.12em] font-semibold mb-1.5'} style={{ color: 'var(--rail-2)' }}>Client</span>
+      <span className={compact ? 'sr-only' : 'block text-[11px] uppercase tracking-[.12em] font-semibold mb-1.5'} style={{ color: 'var(--rail-2)' }}>Client</span>
       <select value={client} onChange={(e) => isClientId(e.target.value) && setClient(e.target.value)}
         className="w-full min-w-0 text-[13px] rounded px-2 py-1.5" aria-label="Client"
         style={{ background: compact ? 'var(--surface)' : 'rgba(255,255,255,.07)', color: compact ? 'var(--ink)' : 'var(--rail-ink)', border: `1px solid ${compact ? 'var(--border)' : 'rgba(255,255,255,.16)'}` }}>
@@ -63,7 +63,7 @@ function Frame({ children }: { children: React.ReactNode }) {
             <Link key={href} href={href} className="rail-link" aria-current={active(href) ? 'page' : undefined}><Icon className="w-4 h-4" aria-hidden />{label}</Link>
           ))}
         </nav>
-        <div className={clientScreen ? '' : 'opacity-60'}><ClientPicker /></div>
+        <div><ClientPicker /></div>
         <div className="mt-auto space-y-3">
           <ModeChip />
           <p className="text-[11px] leading-snug" style={{ color: 'var(--rail-2)' }}>Fernhollow Asset Management · as of 16 Oct 2026, performance through 30 Sep 2026</p>

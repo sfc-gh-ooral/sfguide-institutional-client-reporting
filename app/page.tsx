@@ -10,7 +10,7 @@ import { data } from '@/lib/client';
 import type { Firm, MandateRow } from '@/lib/icr-data';
 import { useClient } from '@/components/ClientContext';
 import { useAsync } from '@/components/useAsync';
-import { Drawer, ErrorBox, Kpi, PageHeader, Section, Skeleton, SourceTag, musd, pct, ppt, tone, usd2 } from '@/components/ui';
+import { Drawer, ErrorBox, Kpi, PageHeader, Section, Skeleton, SourceTag, Stat, musd, pct, ppt, tone, usd2 } from '@/components/ui';
 
 const STAGES = ['Draft', 'In review', 'Approved', 'Delivered'];
 type SortKey = 'client' | 'mv' | 'qtd' | 'excess' | 'ytdx';
@@ -90,7 +90,7 @@ function MandateTable({ f, onOpen }: { f: Firm; onOpen: (m: MandateRow) => void 
   }, [f.mandates, sort]);
   return (
     <Section title="Mandates" right={<span className="text-xs muted">Performance through {f.perfEnd}. Select a row for checks.</span>}>
-      <div className="scroll-x">
+      <div className="scroll-x hidden md:block">
         <table className="tbl min-w-[860px]">
           <thead><tr>
             <SortHead k="client" num={false} sort={sort} onSort={setSort}>Client · mandate</SortHead><th>Benchmark</th><SortHead k="mv" sort={sort} onSort={setSort}>Market value</SortHead>
@@ -98,7 +98,8 @@ function MandateTable({ f, onOpen }: { f: Firm; onOpen: (m: MandateRow) => void 
           </tr></thead>
           <tbody>
             {rows.map((m) => (
-              <tr key={m.mandateId} className="clickable" tabIndex={0} onClick={() => onOpen(m)} onKeyDown={(e) => e.key === 'Enter' && onOpen(m)}>
+              <tr key={m.mandateId} className="clickable" tabIndex={0} aria-label={`${m.mandateName}: open checks`} onClick={() => onOpen(m)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(m); } }}>
                 <td><div className="font-semibold">{m.mandateName}</div><div className="text-xs muted">{m.mandateId} · {m.clientName} · {m.clientType}</div></td>
                 <td className="text-xs text-2">{m.benchmark}</td>
                 <td className="num">{musd(m.mvUsd)}</td>
@@ -115,6 +116,31 @@ function MandateTable({ f, onOpen }: { f: Firm; onOpen: (m: MandateRow) => void 
             ))}
           </tbody>
         </table>
+      </div>
+      <div className="md:hidden">
+        <label className="text-xs muted flex items-center gap-1.5 mb-2">Sort by
+          <select value={`${sort.k}:${sort.desc}`} onChange={(e) => { const [k, d] = e.target.value.split(':'); setSort({ k: k as SortKey, desc: d === 'true' }); }}
+            className="text-[13px] rounded px-1.5 py-1" style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--ink)' }}>
+            <option value="client:false">Mandate</option><option value="mv:true">Market value</option><option value="qtd:true">Q3 return</option>
+            <option value="excess:true">Excess</option><option value="ytdx:true">YTD excess</option>
+          </select></label>
+        <ul className="grid gap-2">{rows.map((m) => (
+          <li key={m.mandateId}><button className="w-full text-left rounded p-3 grid gap-2" style={{ background: 'var(--surface-2)' }} onClick={() => onOpen(m)}>
+            <span><span className="block font-semibold">{m.mandateName}</span><span className="block text-xs muted">{m.mandateId} · {m.clientName}</span></span>
+            <span className="grid grid-cols-3 gap-2">
+              <Stat label="Value">{musd(m.mvUsd)}</Stat>
+              <Stat label="Q3" color="var(--oxblood)">{pct(m.qtdPort)}</Stat>
+              <Stat label="Bench" color="var(--teal)">{pct(m.qtdBench)}</Stat>
+              <Stat label="Excess" color={tone(m.qtdPort - m.qtdBench)}>{ppt(m.qtdPort - m.qtdBench)}</Stat>
+              <Stat label="YTD excess" color={tone(m.ytdPort - m.ytdBench)}>{ppt(m.ytdPort - m.ytdBench)}</Stat>
+              <span className="flex flex-wrap gap-1 items-end">
+                {m.breaches > 0 && <span className="pill pill-danger">Breach</span>}
+                {m.feeExceptions > 0 && <span className="pill pill-danger">Fee</span>}
+                {!m.breaches && !m.feeExceptions && <span className="pill pill-teal">Clear</span>}
+              </span>
+            </span>
+          </button></li>
+        ))}</ul>
       </div>
     </Section>
   );
@@ -203,7 +229,7 @@ function MandateDrawer({ f, m, onClose }: { f: Firm; m: MandateRow; onClose: () 
         <Kpi label="Q3 excess" value={ppt(m.qtdPort - m.qtdBench)} note={`YTD ${ppt(m.ytdPort - m.ytdBench)}`} color={tone(m.qtdPort - m.qtdBench)} />
       </div>
       <h3 className="eyebrow mb-2">Guideline checks at {f.perfEnd}</h3>
-      <div className="scroll-x card mb-5"><table className="tbl">
+      <div className="scroll-x card mb-5 hidden md:block"><table className="tbl">
         <thead><tr><th>Limit</th><th>On</th><th className="num">Max</th><th className="num">Actual</th><th>Status</th></tr></thead>
         <tbody>{limits.map((l) => (
           <tr key={l.subject}><td>{l.limitType}</td><td>{l.subject}</td><td className="num">{l.maxPct.toFixed(0)}%</td>
@@ -211,8 +237,15 @@ function MandateDrawer({ f, m, onClose }: { f: Firm; m: MandateRow; onClose: () 
             <td>{l.isBreach ? <span className="pill pill-danger">Breach</span> : <span className="pill pill-teal">Within</span>}</td></tr>
         ))}</tbody>
       </table></div>
+      <ul className="grid gap-2 mb-5 md:hidden">{limits.map((l) => (
+        <li key={l.subject} className="card p-3 flex items-center justify-between gap-3">
+          <span className="min-w-0"><span className="block text-sm font-medium">{l.subject}</span><span className="block text-xs muted">{l.limitType} · max {l.maxPct.toFixed(0)}%</span></span>
+          <span className="shrink-0 text-right"><span className="block tabular font-semibold" style={{ color: l.isBreach ? 'var(--danger)' : undefined }}>{l.actualPct.toFixed(2)}%</span>
+            {l.isBreach ? <span className="pill pill-danger">Breach</span> : <span className="pill pill-teal">Within</span>}</span>
+        </li>
+      ))}</ul>
       <h3 className="eyebrow mb-2">Fee invoices vs schedule {fees[0]?.schedule}</h3>
-      <div className="scroll-x card mb-5"><table className="tbl">
+      <div className="scroll-x card mb-5 hidden md:block"><table className="tbl">
         <thead><tr><th>Quarter</th><th className="num">AUM basis</th><th>Breakpoints</th><th className="num">Billed</th><th className="num">Expected</th></tr></thead>
         <tbody>{fees.map((x) => (
           <tr key={x.invoiceId}><td>{x.quarter}</td><td className="num">{musd(x.aumUsd)}</td>
@@ -220,6 +253,15 @@ function MandateDrawer({ f, m, onClose }: { f: Firm; m: MandateRow; onClose: () 
             <td className="num" style={{ color: x.isException ? 'var(--danger)' : undefined }}>{usd2(x.billedUsd)}</td><td className="num">{usd2(x.expectedUsd)}</td></tr>
         ))}</tbody>
       </table></div>
+      <ul className="grid gap-2 mb-5 md:hidden">{fees.map((x) => (
+        <li key={x.invoiceId} className="card p-3">
+          <div className="text-sm font-medium mb-2">{x.quarter} <span className="text-xs muted font-normal">· AUM basis {musd(x.aumUsd)}</span></div>
+          <div className="grid grid-cols-2 gap-2">
+            <Stat label="Billed" color={x.isException ? 'var(--danger)' : undefined}>{usd2(x.billedUsd)}</Stat><Stat label="Expected">{usd2(x.expectedUsd)}</Stat>
+          </div>
+          <div className="text-xs text-2 mt-2">Breakpoints {x.breaksApplied}{x.isException && <span style={{ color: 'var(--danger)' }}> · contract {x.breaksContract}</span>}</div>
+        </li>
+      ))}</ul>
       <div className="flex flex-wrap gap-2">
         <Link href={`/client/?c=${m.clientId}`} onClick={() => setClient(m.clientId)} className="btn btn-primary no-underline">Open client view</Link>
         <Link href={`/letter/?c=${m.clientId}`} onClick={() => setClient(m.clientId)} className="btn no-underline">Quarterly letter</Link>
